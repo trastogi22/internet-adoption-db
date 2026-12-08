@@ -170,3 +170,23 @@ Ruled out: National ICT surveys (restricted microdata — too costly/not viable)
 - Decision: CSNET not viable from accessible sources. Even a full member list
   would be ~100 mostly-academic orgs (small; won't materially grow dataset).
   Could revisit if an authoritative CSNET membership directory surfaces.
+
+## 2026-12-06 — Harte Hanks / CI Technology integrated (scale source)
+- Supervisor (via Nick Bloom) provided the CI Technology Database (Harte Hanks),
+  a 72GB research archive. LICENSED (UC-Irvine/affiliate, non-commercial) —
+  stored OUTSIDE the repo; raw + derived firm-level data gitignored.
+- HH tracks IT *hardware* (PC/server counts, equipment inventory), not a direct
+  "internet: yes/no" flag. Derived connectivity signal from equipment:
+    strong = series=INTERNET (web servers) OR class=NET (WAN); broader = LAN.
+  Per-firm adoption = earliest year with such equipment.
+- Output: 64,785 US establishments with internet-adoption year, firm name,
+  parent (entname), DUNS, zip, SIC. 1996-2007. Confidence tiers:
+  high=11,023, medium=6,755, low(LAN)=47,007.
+- Caveats: (1) left-censoring flagged (41,214 firms internet-active at panel
+  entry; could be earlier). (2) 2007 format differs (1.9M rows, panel expansion)
+  -> inflates 2007; flagged. (3) signal is equipment presence, not directory
+  listing (different from early-adopter sources).
+- OPEN DECISION (pending supervisor): integrate 64,785 into main table (would
+  dominate, 5x current ~11,582) vs. keep as separate DUNS-linkable scale panel.
+  Leaning separate-panel to preserve early-adopter dataset integrity.
+- Only CODE committed (code/05_harte_hanks/); data/derived files gitignored.

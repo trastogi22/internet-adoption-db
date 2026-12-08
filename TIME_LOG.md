@@ -52,3 +52,10 @@
 | 2026-11-17 | 12 | Survey formats + write new-member parser | 1h | multi-network: JvNCnet/NEARnet/PREPnet |
 | 2026-11-17 | 12 | Iterate parser (page breaks, prose filter, precision) | 1h | precision over recall; cleaned junk |
 | 2026-11-17 | 12 | Finalize + integrate (IETF 9->277); funnel/docs | 0.5h | pipeline re-run, verified |
+| 2026-12-06 | 13 | Evaluate CSNET (bulletins administrative, no member list) | 0.75h | documented dead-end |
+| 2026-12-06 | 13 | Draft Harte Hanks access inquiry to supervisor | 0.25h | — |
+| 2026-12-06 | 14 | Identify + confirm CI Technology dataset (Dataverse) | 0.5h | UC-Irvine restricted copy |
+| 2026-12-06 | 14 | Download 72GB HH archive; set up external storage + gitignore | 1h | licensed; kept outside repo |
+| 2026-12-06 | 14 | Inspect archive structure; selective extraction (CEP_Version) | 1h | 72GB, 948 files; avoided full extract |
+| 2026-12-06 | 14 | Discover internet signal in equipment data (NET/LAN/INTERNET) | 1h | HH tracks hardware; derived connectivity |
+| 2026-12-06 | 14 | Build HH pipeline: per-firm earliest internet-equipment year | 1.5h | 64,785 firms; DUNS + names + censoring flags |

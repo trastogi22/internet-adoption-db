@@ -1,7 +1,8 @@
 # Internet Adoption Database
 
 Dataset of the month/year each company first connected to the internet or an
-early predecessor (ARPANET, UUCP/USENET, NSFNET, regional IP networks).
+early predecessor (ARPANET, UUCP/USENET, NSFNET, regional IP networks), plus a
+separate large-scale establishment panel (Harte Hanks / CI Technology, 1996–2007).
 
 Repo: https://github.com/trastogi22/internet-adoption-db
 
@@ -10,14 +11,19 @@ Clean dataset: firm name, network, first-connection date, location, entity type,
 source, notes.
 
 ## Dataset at a glance
-- **19,545 observations** across **4 sources**, spanning **1974–1994**
-- **15,646 firm-classified observations** -> **~11,582 unique firms** after
-  cross-source dedup (LinkTransformer)
-- (+ schools/military/government/infrastructure, flagged + filterable)
+**Early-adopter dataset (1974–1994):**
+- 19,545 observations across 4 sources
+- 15,646 firm-classified observations -> ~11,582 unique firms after cross-source
+  dedup (LinkTransformer) (+ schools/military/government/infrastructure, flagged)
 - 22 countries (USA-dominated; international firms mainly via NSFNET)
 
+**Scale panel (separate, 1996–2007):**
+- Harte Hanks / CI Technology — 64,785 US establishments with internet-
+  infrastructure adoption years, DUNS IDs + parent firms + confidence tiers.
+- **LICENSED** (not in repo; data gitignored). Code in code/05_harte_hanks/.
+
 ## Structure
-- code/ — scripts (download -> clean -> aggregate -> analysis)
+- code/ — scripts (download -> clean -> aggregate -> analysis; 05_harte_hanks separate)
 - data/raw/ — unaltered source data (do not edit; large files gitignored)
 - data/interim/ — intermediate cleaned outputs
 - data/clean/ — final aggregated datasets (the deliverable)
@@ -66,35 +72,53 @@ Aggregate + classify + analyze:
     python code/04_analysis/adoption_viz.py            # adoption-over-time charts
     python code/04_analysis/country_map.py             # country choropleth maps
 
+Harte Hanks / CI Technology (LICENSED; data stored OUTSIDE repo at
+~/ci_technology_data/; these scripts read from there and write gitignored CSVs):
+
+    python code/05_harte_hanks/survey_equip.py         # format/signal survey
+    python code/05_harte_hanks/clean_harte_hanks.py    # per-firm internet-equip year
+    python code/05_harte_hanks/finalize_harte_hanks.py # schema + names + censoring
+
 ## Sources incorporated
 - [x] ARPANET/DDN directories (1974–1984; 7 snapshots; ~2,800 orgs; transcribed)
 - [x] UUCP Mapping Project (encse/uucp-map; 1987–1992; ~9,400 firms; medium/low)
 - [x] NSFNET PRDB routing additions (1992–1993; ~7,000 rows; medium)
 - [x] IETF Internet Monthly Reports (108 reports 1988–96; 277 member-firms 1991–94; high confidence)
+- [x] Harte Hanks / CI Technology (1996–2007; 64,785 US establishments;
+      internet-equipment signal; LICENSED, data gitignored; SEPARATE scale panel)
 
 ## entity_type field
 Each row classified: firm / school / military / government / infrastructure.
 Lets analyses include/exclude groups. Firms (15,646 observations; ~11,582 unique
 after cross-source dedup) are the main analysis set; the other ~3,900 observations
-are retained but filterable.
+are retained but filterable. (entity_type applies to the early-adopter dataset;
+Harte Hanks is firm/establishment-level by construction.)
 
 ## Key outputs
-- data/clean/firm_internet_connectivity.csv — **MAIN DELIVERABLE** (one row per
-  observed connectivity event; includes entity_type and firm_group_id
-  [within-source; cross-source unique-firm linking via global_firm_id in
+- data/clean/firm_internet_connectivity.csv — **MAIN DELIVERABLE** (early-adopter
+  dataset; one row per observed connectivity event; includes entity_type and
+  firm_group_id [within-source; cross-source linking via global_firm_id in
   cross_source.py])
 - data/clean/firm_network_timeline.csv — first connection per firm per network
+- data/clean/harte_hanks_final.csv — **GITIGNORED (licensed)** — 64,785 US
+  establishments, internet-adoption year, firm/parent name, DUNS, zip, SIC,
+  confidence tier, left-censor flag
 - output/tables/ — sample funnel, multi-network firms
 - output/figures/ — country_map(_log), adoption_by_network, adoption_cumulative,
   adoption_by_country (US vs intl), uucp_to_nsfnet_gap
 
 ## Key findings
-- **Timeline 1974–1994**, full arc ARPANET -> UUCP -> NSFNET + regional IP.
+- **Timeline 1974–1994** (early-adopter), extended to **2007** via Harte Hanks.
+- **Harte Hanks scale source:** derived internet-infrastructure adoption for
+  64,785 US establishments (1996–2007) from IT-equipment data — earliest year
+  with internet/networking gear. Signal tiers: 11,023 high (web-server/WAN,
+  observed adoption), 6,755 medium (censored), 47,007 low (LAN-only). DUNS-
+  linkable to the early-adopter dataset. Extends coverage into the mass-adoption
+  era right where the early-adopter sources end (1994).
 - **IETF expansion:** bulk-parsed 108 Monthly Reports -> IETF source grew from
-  9 to 277 high-confidence member-firms; ~205 genuinely new to the dataset
-  (regional-network members: JvNCnet/NEARnet/PREPnet), ~31 corroborate existing
-  firms (via LinkTransformer). Note: IETF is high-confidence but modest volume
-  (~2% of observations) — adds regional coverage/quality more than aggregate scale.
+  9 to 277 high-confidence member-firms; ~205 genuinely new (regional-network
+  members: JvNCnet/NEARnet/PREPnet), ~31 corroborate existing firms. IETF is
+  high-confidence but modest volume (~2% of observations).
 - **Email before IP:** of 305 firms observed on both UUCP (email) and NSFNET (IP
   routing), ~95% appeared on UUCP first, median ~1.1 years earlier (robust to
   exact vs. LinkTransformer matching). e.g., Adobe: UUCP 1987 -> NSFNET 1992.
@@ -104,9 +128,7 @@ are retained but filterable.
 - **Dedup method:** normalized-name matching + LinkTransformer (agglomerative,
   threshold 0.1 cross-source / 0.2 within-source, blocked by state/country),
   validated by cluster inspection. 11,582 unique firms; 439 span >1 network.
-  See docs/dedup_analysis.md.
-- Recognizable early adopters: Xerox PARC, BBN, Sun, TI, Motorola, HP, Adobe,
-  3M, plus international firms.
+- Recognizable early adopters: Xerox PARC, BBN, Sun, TI, Motorola, HP, Adobe, 3M.
 
 ## Important caveats
 - Dates = "first observed in source," NOT verified first connection.
@@ -114,29 +136,38 @@ are retained but filterable.
   annotated on all charts; not real adoption pauses.
 - Source date windows differ (ARPANET 1974–84, UUCP 1987–92, NSFNET 1992–93,
   IETF 1991–94), biasing the email-before-IP gap; read as a lower bound.
-- ARPANET/DDN: transcribed from scans (some OCR artifacts); entity_type noisier
-  (cryptic 1970s–80s military codes); early-era "firm" subset should be spot-checked.
+- ARPANET/DDN: transcribed from scans (OCR artifacts); entity_type noisier
+  (cryptic military codes); early-era "firm" subset should be spot-checked.
 - UUCP dates = first appearance in available map snapshots; left-censored at 1987-04.
 - NSFNET = routing-database announcements; weekly messages deduped to earliest;
   includes some T1->T3 migrations of already-connected nets.
 - USA dominance partly real, partly source coverage (UUCP/ARPANET US-heavy).
+- **Harte Hanks caveats:** LICENSED (stored outside repo, data gitignored).
+  Signal = earliest year with internet/networking EQUIPMENT (web servers/WAN/LAN),
+  NOT a directory listing — a different (infrastructure-based) adoption measure.
+  Left-censoring flagged (41,214 firms internet-active at panel entry; could be
+  earlier). 2007 file has a different format (1.9M rows, panel expansion) that
+  inflates that year — flagged. LAN-only signal (47,007) is weaker than
+  web-server/WAN.
 - firm_group_id in the main CSV is within-source only; cross-source unique-firm
   linking lives in cross_source.py (global_firm_id). TODO: write global_firm_id
   back into the main deliverable for a unified ID.
 - BITNET evaluated and excluded (unverifiable single-snapshot source).
+- CSNET evaluated and excluded (only administrative bulletins accessible; no
+  member directory).
 
 ## Open questions / supervisor guidance
 - Scope of "firm": universities/schools excluded from the firm set but retained +
   flagged via entity_type; military kept + flagged (per supervisor).
 - UUCP/ARPANET date interpretation: "first observed" accepted (per supervisor).
 - Entity granularity: branches kept granular; cross-source unique-firm linking via
-  LinkTransformer (global_firm_id in cross_source.py).
+  LinkTransformer (global_firm_id). Harte Hanks has parent firm (entname) for roll-up.
 - Target: any predecessor, tracking first connection per network (per supervisor)
   — implemented via per-network timelines.
-- Next: breadth (Harte Hanks/Aberdeen representative panel, needs access) vs.
-  depth (more early-adopter sources: CSNET, HOSTS.TXT, RFCs). Early-adopter
-  sources add quality but modest volume; Harte Hanks is the lever for scale.
-  See professor correspondence.
+- **Harte Hanks integration (OPEN, pending supervisor):** 64,785 establishments is
+  ~5x the early-adopter dataset (~11,582) and a different signal type. Decision:
+  merge into main table (HH dominates) vs. keep as separate DUNS-linkable scale
+  panel. Leaning separate-panel to preserve early-adopter dataset integrity.
 
 ## Progress log
 - 2026-10-13: Project initialized.
@@ -150,5 +181,8 @@ are retained but filterable.
 - 2026-11-07: ARPANET/DDN integrated (1974–84) -> timeline now 1974–1994;
   sample funnel, country maps, two-panel adoption charts.
 - 2026-11-17: Bulk-downloaded + parsed 108 IETF Monthly Reports -> IETF source
-  9 -> 277 firms (~205 new, ~31 overlap); dataset now 19,545 obs, 1974–1994,
-  ~11,582 unique firms.
+  9 -> 277 firms (~205 new, ~31 overlap); dataset now 19,545 obs, ~11,582 firms.
+- 2026-11-27: CSNET evaluated + excluded (administrative bulletins, no member list).
+- 2026-12-06: Harte Hanks / CI Technology scale source — 64,785 US establishments
+  with internet-adoption years (1996–2007), DUNS + names + confidence tiers.
+  LICENSED (data gitignored). Integration design (merge vs. separate panel) pending.

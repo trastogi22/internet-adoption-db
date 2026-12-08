@@ -23,6 +23,8 @@ rows = [
      "weekly messages; repeats -> earliest appearance per network"),
     ("IETF", 108, 353, count("data/clean/ietf_clean.csv"),
      "108 Monthly Reports -> new-member sections parsed -> dedup to unique firms"),
+    ("Harte Hanks", 64785, 64785, 64785,
+     "CI Technology equipment data -> earliest internet-equip year per establishment"), 
 ]
 
 print("="*90)

@@ -16,6 +16,8 @@ source, notes.
 - 15,646 firm-classified observations -> ~11,582 unique firms after cross-source
   dedup (LinkTransformer) (+ schools/military/government/infrastructure, flagged)
 - 22 countries (USA-dominated; international firms mainly via NSFNET)
+- Merged deliverable: 84,330 observations, 1974–2007, 80,431 firms
+(5 sources incl. Harte Hanks). Merged file is LICENSED/gitignored.
 
 **Scale panel (separate, 1996–2007):**
 - Harte Hanks / CI Technology — 64,785 US establishments with internet-
